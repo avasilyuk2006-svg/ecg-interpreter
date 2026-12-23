@@ -1,0 +1,53 @@
+import pytest
+
+from ecg_interpreter.models.ecg_data import ECGData, Rhythm, STSegment
+
+
+@pytest.fixture
+def make_reading():
+    """Фабрика измерений ЭКГ с параметрами по умолчанию (норма)."""
+    def _make(
+        *,
+        heart_rate: float = 75.0,
+        rhythm: Rhythm = Rhythm.REGULAR,
+        st_segment: STSegment = STSegment.NORMAL,
+        q_wave: bool = False,
+    ) -> ECGData:
+        return ECGData(
+            heart_rate=heart_rate,
+            rhythm=rhythm,
+            st_segment=st_segment,
+            q_wave=q_wave,
+        )
+
+    return _make
+
+
+@pytest.fixture
+def normal_reading(make_reading):
+    return make_reading()
+
+
+@pytest.fixture
+def infarction_reading(make_reading):
+    return make_reading(st_segment=STSegment.ELEVATION, q_wave=True)
+
+
+@pytest.fixture
+def suspected_infarction_reading(make_reading):
+    return make_reading(st_segment=STSegment.ELEVATION, q_wave=False)
+
+
+@pytest.fixture
+def ischemia_reading(make_reading):
+    return make_reading(st_segment=STSegment.DEPRESSION)
+
+
+@pytest.fixture
+def arrhythmia_reading(make_reading):
+    return make_reading(rhythm=Rhythm.IRREGULAR)
+
+
+@pytest.fixture
+def previous_infarction_reading(make_reading):
+    return make_reading(q_wave=True)
